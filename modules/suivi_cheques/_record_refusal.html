@@ -5,7 +5,7 @@
     À inclure DANS un {{#form}}.
 
     La caisse a compté le paiement entier comme reçu sur le compte de son moyen
-    (PayAsso : la banque). L'échéance refusée n'y arrivera pas : crédit de ce
+    (PayAsso : la banque). Le paiement refusé n'y arrivera pas : crédit de ce
     compte, débit du compte de créance, membre lié. C'est l'écriture d'un chèque
     rejeté, le compte venant du paiement au lieu de la configuration.
 
@@ -27,12 +27,12 @@
 {{/load}}
 
 {{if !$rf_amount}}
-	{{:assign rec_error="Échéance refusée introuvable ou montant nul."}}
+	{{:assign rec_error="Paiement refusé introuvable ou montant nul."}}
 {{/if}}
 
 {{if !$rec_error && $rf_already}}
 	{{#select 1 AS x FROM acc_transactions WHERE id = :t LIMIT 1; :t=$rf_already}}
-		{{:assign rec_error="Cette échéance refusée est déjà comptabilisée."}}
+		{{:assign rec_error="Ce paiement refusé est déjà comptabilisé."}}
 	{{/select}}
 {{/if}}
 
@@ -40,7 +40,7 @@
 	{{:assign rf_member_name=null}}
 	{{if $rf_member}}{{#users id=$rf_member}}{{:assign rf_member_name=$_name}}{{/users}}{{/if}}
 
-	{{:assign rf_label="Échéance %s refusée"|args:$rf_method}}
+	{{:assign rf_label="Paiement %s refusé"|args:$rf_method}}
 
 	{{:assign lines=null}}
 	{{:assign var="lines[0][account]" value=$rf_account}}

@@ -187,7 +187,7 @@
 				SELECT json_extract(c.document, '$.date') AS mdate,
 					'receivable' AS kind,
 					CASE json_extract(c.document, '$.origin_kind')
-						WHEN 'prelevement' THEN 'Créance sur échéance refusée'
+						WHEN 'prelevement' THEN 'Créance sur paiement refusé'
 						ELSE 'Créance sur chèque annulé' END AS label,
 					json_extract(c.document, '$.reason') AS detail,
 					json_extract(c.document, '$.cheque_number') AS reference,
@@ -272,7 +272,7 @@
 				<td>
 					{{if $state === 'cancelled'}}{{:tag label="Annulé" color="grey"}}
 					{{elseif $state === 'rejected'}}{{:tag label="Rejeté" color="darkred"}}
-				{{elseif $state === 'refused'}}{{:tag label="Échéance refusée" color="darkred"}}
+				{{elseif $state === 'refused'}}{{:tag label="Paiement refusé" color="darkred"}}
 					{{elseif $state === 'deposited'}}{{:tag label="Déposé" color="darkgreen"}}
 					{{elseif $state === 'pending'}}{{:tag label="À encaisser" color="darkorange"}}
 					{{/if}}

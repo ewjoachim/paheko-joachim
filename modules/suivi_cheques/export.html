@@ -197,7 +197,7 @@ SELECT
 	ROUND(COALESCE((SELECT SUM(CAST(json_extract(r.document, '$.amount') AS INT))
 		FROM module_data_suivi_cheques r
 		WHERE json_extract(r.document, '$.type') = 'refus'
-			AND CAST(json_extract(r.document, '$.payment_id') AS INT) = p.id), 0) / 100.0, 2) AS [Échéances refusées]
+			AND CAST(json_extract(r.document, '$.payment_id') AS INT) = p.id), 0) / 100.0, 2) AS [Paiements refusés]
 FROM plugin_pos_tabs_payments p
 INNER JOIN plugin_pos_tabs t ON t.id = p.tab
 LEFT JOIN users u ON u.id = t.user_id

@@ -42,7 +42,7 @@
 		<p class="help">
 			{{:link href="%sindex.html"|args:$module.url label="Suivre les chèques de ce membre"}}
 			{{#restrict section="users" level="write"}}
-				— {{:link href="%srefusal.html?user=%d"|args:$module.url:$user.id label="Signaler une échéance refusée"}}
+				— {{:link href="%srefusal.html?user=%d"|args:$module.url:$user.id label="Signaler un paiement refusé"}}
 				— {{:link href="%srefund.html?user=%d"|args:$module.url:$user.id label="Rembourser ce membre"}}
 			{{/restrict}}
 		</p>

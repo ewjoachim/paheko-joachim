@@ -40,7 +40,7 @@ def test_refused_instalment_from_the_list(admin_page: Page, module_url, reseed, 
     reseed()
     pid = instalment_payment(seed["camille_id"], 45000)
     payasso_view(admin_page, module_url)
-    admin_page.locator("#payments tbody tr").get_by_role("link", name="Échéance refusée").click()
+    admin_page.locator("#payments tbody tr").get_by_role("link", name="Paiement refusé").click()
     admin_page.wait_for_load_state("domcontentloaded")
 
     assert admin_page.eval_on_selector('select[name="payment"]', "el => el.value") == str(pid)
@@ -50,7 +50,7 @@ def test_refused_instalment_from_the_list(admin_page: Page, module_url, reseed, 
     admin_page.wait_for_load_state("domcontentloaded")
 
     payasso_view(admin_page, module_url)
-    expect(admin_page.locator("#payments tbody tr")).to_contain_text("Échéance refusée")
+    expect(admin_page.locator("#payments tbody tr")).to_contain_text("Paiement refusé")
 
 
 def test_the_cheque_view_is_unchanged_by_default(admin_page: Page, module_url, reseed):

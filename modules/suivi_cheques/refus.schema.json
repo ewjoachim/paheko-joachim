@@ -20,7 +20,7 @@
 		},
 		"amount": {
 			"type": "integer",
-			"description": "Montant de l'échéance refusée, en centimes."
+			"description": "Montant du paiement refusé, en centimes."
 		},
 		"date": {
 			"type": "string",
