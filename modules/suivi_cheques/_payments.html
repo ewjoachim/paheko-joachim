@@ -1,0 +1,93 @@
+{{* -*- brindille -*- *}}
+{{*
+	Les paiements de caisse d'un moyen qui n'est pas un chèque (PayAsso, Chèques
+	Vacances…) : consultation, totaux, export, et l'accès au signalement d'une
+	paiement refusé. Rien à planifier ni à déposer : le mois est celui du paiement.
+
+	Paramètres : $m_id, $m_name, $m_type (type de moyen de la caisse), $period
+	('all' | 'YYYY-MM').
+*}}
+
+<nav class="tabs periods">
+	<ul>
+		{{#select strftime('%Y-%m', p.date) AS ym, strftime('%m/%Y', p.date) AS label, COUNT(*) AS n
+			FROM plugin_pos_tabs_payments p
+			WHERE p.method = :m
+			GROUP BY ym ORDER BY ym;
+			:m=$m_id}}
+			<li{{if $ym === $period}} class="current"{{/if}}>
+				<a href="index.html?method={{$m_id}}&amp;period={{$ym|escape}}">{{$label|escape}} <small>({{$n}})</small></a>
+			</li>
+		{{/select}}
+		<li{{if $period === 'all'}} class="current"{{/if}}><a href="index.html?method={{$m_id}}&amp;period=all">Tous</a></li>
+	</ul>
+</nav>
+
+<p class="actions">
+	{{:exportmenu href="export.html?method=%d"|args:$m_id suffix="format=" label="Exporter"}}
+</p>
+
+{{:assign p_n=0 p_total=0}}
+<table class="list" id="payments">
+	<thead>
+		<tr>
+			<th>Date</th>
+			<th>Membre</th>
+			<th class="money">Montant</th>
+			<th>Référence</th>
+			<th>État</th>
+			<th class="actions"></th>
+		</tr>
+	</thead>
+	<tbody>
+		{{#select
+			p.id AS pid, p.date AS pdate, p.amount AS amount, p.reference AS reference,
+			t.user_id AS uid, t.name AS tab_name,
+			COALESCE((SELECT SUM(CAST(json_extract(r.document, '$.amount') AS INT))
+				FROM module_data_suivi_cheques r
+				WHERE json_extract(r.document, '$.type') = 'refus'
+					AND CAST(json_extract(r.document, '$.payment_id') AS INT) = p.id), 0) AS refused
+			FROM plugin_pos_tabs_payments p
+			INNER JOIN plugin_pos_tabs t ON t.id = p.tab
+			WHERE p.method = :m
+				AND (:period = 'all' OR strftime('%Y-%m', p.date) = :period)
+			ORDER BY p.date DESC;
+			:m=$m_id :period=$period
+		}}
+			{{:assign p_n="%d+1"|math:$p_n}}
+			{{:assign p_total="%d+%d"|math:$p_total:$amount}}
+			<tr>
+				<td>{{$pdate|date_short}}</td>
+				<td>
+					{{if $uid}}
+						{{#users id=$uid}}{{:link href="!users/details.php?id=%d"|args:$uid label=$_name}}{{/users}}
+					{{else}}
+						{{$tab_name|escape|or:'—'}}
+					{{/if}}
+				</td>
+				<td class="money">{{$amount|raw|money_currency}}</td>
+				<td>{{$reference|escape|or:'—'}}</td>
+				<td>
+					{{if $refused > 0}}
+						{{:tag label="Paiement refusé" color="darkred"}} {{$refused|raw|money_currency}}
+					{{/if}}
+				</td>
+				<td class="actions">
+					{{* Seul un moyen « Suivi » est prélevé par un prestataire ; une note ouverte à
+					    un simple nom n'a pas de fiche où porter la dette. *}}
+					{{if $m_type == 0 && $uid && $refused < $amount}}
+						{{#restrict section="users" level="write"}}
+							{{:linkbutton shape="delete" label="Paiement refusé" href="refusal.html?user=%d&payment=%d"|args:$uid:$pid}}
+						{{/restrict}}
+					{{/if}}
+				</td>
+			</tr>
+		{{else}}
+			<tr><td colspan="6">Aucun paiement.</td></tr>
+		{{/select}}
+	</tbody>
+</table>
+
+<p class="help">
+	<strong>{{$p_n}}</strong> paiement(s) {{$m_name|escape}} — total <strong>{{$p_total|raw|money_currency}}</strong>
+</p>

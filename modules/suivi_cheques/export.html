@@ -180,6 +180,33 @@ ORDER BY cheque_ref
 	{{:assign export_sql=$export_sql|replace:"@REF@":$batch_ref_sql}}
 {{/if}}
 
+{{* ?method=<id> : tous les paiements d'un autre moyen (vue _payments.html). L'id
+    est relu en base et réduit à un entier avant d'être écrit dans le SQL. *}}
+{{:assign export_method=0}}
+{{if $_GET.method}}
+	{{#select id FROM plugin_pos_methods WHERE id = :m; :m=$_GET.method|intval}}{{:assign export_method=$id|intval}}{{/select}}
+{{/if}}
+{{if $export_method}}
+	{{:assign export_sql="
+SELECT
+	p.date AS [Date],
+	COALESCE(NULLIF(@MEMBER_NAME@, ''), t.name) AS [Membre],
+	t.user_id AS [Identifiant membre],
+	ROUND(p.amount / 100.0, 2) AS [Montant],
+	p.reference AS [Référence],
+	ROUND(COALESCE((SELECT SUM(CAST(json_extract(r.document, '$.amount') AS INT))
+		FROM module_data_suivi_cheques r
+		WHERE json_extract(r.document, '$.type') = 'refus'
+			AND CAST(json_extract(r.document, '$.payment_id') AS INT) = p.id), 0) / 100.0, 2) AS [Paiements refusés]
+FROM plugin_pos_tabs_payments p
+INNER JOIN plugin_pos_tabs t ON t.id = p.tab
+LEFT JOIN users u ON u.id = t.user_id
+WHERE p.method = @METHOD@
+ORDER BY p.date
+"}}
+	{{:assign export_sql=$export_sql|replace:"@METHOD@":$export_method}}
+{{/if}}
+
 {{:assign export_sql=$export_sql|replace:"@MEMBER_NAME@":$name_sql}}
 
 {{:api method="GET" path="sql" format=$fmt access="admin" sql=$export_sql}}

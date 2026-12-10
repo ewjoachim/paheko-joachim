@@ -36,8 +36,8 @@ def test_a_refused_instalment_is_owed_and_shows_on_the_member_sheet(
 
     admin_page.goto(f"/admin/users/details.php?id={seed['camille_id']}", wait_until="domcontentloaded")
     journal = admin_page.locator("table.list", has_text="PayAsso")
-    expect(journal.locator("tr", has_text="PayAsso")).to_contain_text("Échéance refusée")
-    expect(journal).to_contain_text("Créance sur échéance refusée")
+    expect(journal.locator("tr", has_text="PayAsso")).to_contain_text("Paiement refusé")
+    expect(journal).to_contain_text("Créance sur paiement refusé")
 
 
 def test_cheques_are_not_offered(admin_page: Page, module_url, reseed, seed, instalment_payment):
@@ -70,7 +70,7 @@ def test_the_entry_credits_the_payment_account(
         "button", name="Comptabiliser").click()
     admin_page.wait_for_load_state("domcontentloaded")
 
-    txn = transaction(f"Échéance PayAsso refusée — {MEMBER}")
+    txn = transaction(f"Paiement PayAsso refusé — {MEMBER}")
     assert txn["found"]
     assert any(l["account"] == "512" and l["credit"] == 4500 for l in txn["lines"]), txn["lines"]
     assert any(l["account"] == "411" and l["debit"] == 4500 for l in txn["lines"]), txn["lines"]
@@ -88,7 +88,7 @@ def test_a_refusal_can_be_settled_then_not_deleted(
     refuse(admin_page, module_url, seed["camille_id"], pid, "45,00")
 
     admin_page.goto(f"{module_url}/settle.html?user={seed['camille_id']}", wait_until="domcontentloaded")
-    expect(admin_page.locator("table.list").first).to_contain_text("Échéance refusée")
+    expect(admin_page.locator("table.list").first).to_contain_text("Paiement refusé")
     admin_page.fill('input[name="amount"]', "70,00")
     admin_page.locator('select[name="method"]').select_option(label="Espèces")
     admin_page.get_by_role("button", name="Enregistrer le règlement").click()

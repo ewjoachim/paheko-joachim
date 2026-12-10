@@ -351,7 +351,7 @@
 						<td>{{$mdate|date_short}}</td>
 						<td>
 							{{if $kind === 'creance' && $okind === 'prelevement'}}
-								Échéance refusée
+								Paiement refusé
 								{{:link href="refusal.html?user=%d"|args:$uid label="voir"}}
 							{{elseif $kind === 'creance'}}
 								Chèque annulé n°{{$number|escape|or:'—'}}
