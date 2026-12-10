@@ -5,9 +5,9 @@ from playwright.sync_api import Page, expect
 
 # (path under /m/suivi_cheques/, expected highlighted tab label)
 PAGES = [
-    ("", "Chèques"),
-    ("index.html?period=upcoming&state=all", "Chèques"),
-    ("index.html?period=all&state=all", "Chèques"),
+    ("", "Paiements"),
+    ("index.html?period=upcoming&state=all", "Paiements"),
+    ("index.html?period=all&state=all", "Paiements"),
     ("batches.html", "Bordereaux"),
     ("to_record.html", "À comptabiliser"),
     ("config.html", "Configuration"),

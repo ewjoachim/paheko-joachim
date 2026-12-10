@@ -41,6 +41,16 @@
 	{{:assign offset="(%d-1)*%d"|math:$page:$per_page}}
 {{/if}}
 
+{{* ?method=<id> : les paiements d'un autre moyen que les chèques (_payments.html).
+    Sans lui, la page reste la vue des chèques. *}}
+{{:assign m_id=0 m_name=null m_type=null}}
+{{if $_GET.method}}
+	{{#select id, name, type FROM plugin_pos_methods WHERE id = :m AND type IN (0, 1); :m=$_GET.method|intval}}
+		{{:assign m_id=$id m_name=$name m_type=$type}}
+	{{/select}}
+	{{if $m_id && !$_GET.period}}{{:assign period="all"}}{{/if}}
+{{/if}}
+
 {{:assign waiting_account=$module.config.waiting_account|or:"5112"}}
 
 {{*=================================================================================
@@ -153,7 +163,9 @@
 {{/restrict}}
 {{/form}}
 
-{{:admin_header title="Chèques" current="module_suivi_cheques"}}
+{{:assign page_title="Chèques"}}
+{{if $m_id}}{{:assign page_title="Paiements %s"|args:$m_name}}{{/if}}
+{{:admin_header title=$page_title current="module_suivi_cheques"}}
 
 {{:form_errors}}
 
@@ -183,6 +195,28 @@
 {{#extension name="caisse"}}
 
 	{{:include file="./_tabs.html" tab="cheques"}}
+
+	{{* Les moyens de paiement réels de la caisse (pas l'ardoise ni le porte-monnaie),
+	    hors chèques, qui sont la vue par défaut. *}}
+	<p class="actions states">
+		{{:assign cls_cheques=""}}
+		{{if !$m_id}}{{:assign cls_cheques="main"}}{{/if}}
+		{{:linkbutton href="index.html" label="Chèques" class=$cls_cheques}}
+		{{#select m.id AS mid, m.name AS mname FROM plugin_pos_methods m
+			WHERE m.enabled = 1 AND m.type IN (0, 1)
+				AND NOT EXISTS (SELECT 1 FROM module_data_suivi_cheques mm
+					WHERE json_extract(mm.document, '$.type') = 'method_month_map'
+						AND CAST(json_extract(mm.document, '$.method_id') AS INT) = m.id)
+			ORDER BY m.name}}
+			{{:assign cls_m=""}}
+			{{if $mid === $m_id}}{{:assign cls_m="main"}}{{/if}}
+			{{:linkbutton href="index.html?method=%d"|args:$mid label=$mname class=$cls_m}}
+		{{/select}}
+	</p>
+
+	{{if $m_id}}
+		{{:include file="./_payments.html" m_id=$m_id m_name=$m_name m_type=$m_type period=$period}}
+	{{else}}
 
 	{{* Le module doit être configuré (mapping moyens de paiement -> mois) *}}
 	{{:assign configured=false}}
@@ -349,6 +383,11 @@
 		</script>
 
 	{{/if}}
+	{{/if}}
+
+	<style type="text/css">
+		p.actions.states { float: none; text-align: left; }
+	</style>
 
 {{else}}
 	<p class="block error">L'extension Caisse n'est pas active, ce module ne peut pas fonctionner.</p>

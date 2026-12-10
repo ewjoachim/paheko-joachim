@@ -160,7 +160,7 @@
 						{{#select * FROM (!eligible_sql) WHERE remaining > 0 ORDER BY pdate DESC;
 							:uid=$uid !eligible_sql=$eligible_sql}}
 							{{:assign n_eligible="%d+1"|math:$n_eligible}}
-							<option value="{{$pid}}">{{$method|escape}} — {{$amount|raw|money_currency}} — {{$pdate|date_short}}</option>
+							<option value="{{$pid}}"{{if $pid == $_GET.payment}} selected="selected"{{/if}}>{{$method|escape}} — {{$amount|raw|money_currency}} — {{$pdate|date_short}}</option>
 						{{/select}}
 					</select>
 				</dd>
