@@ -1,8 +1,8 @@
 # prek config. Uses `repo: builtin` for the hygiene checks (native, no clone,
 # no Python env) — this makes the file prek-only, not the standard pre-commit
-# tool. External-tool hooks keep their repos; Renovate (:enablePreCommit) bumps
-# their rev. No Brindille linter exists; the local hook below covers the one
-# template trap that has cost us time twice.
+# tool. External tools come from the `lint` group in uv.lock. No Brindille
+# linter exists; the brindille-tags hook covers the one template trap that has
+# cost us time twice.
 repos:
   - repo: builtin
     hooks:
@@ -16,29 +16,36 @@ repos:
       # (.github/renovate.json5) with the JSON5-aware parser instead.
       - id: check-json5
 
-  # Lint GitHub Actions workflows (syntax, expressions, matrix, run: shell).
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
-      - id: actionlint
-
-  # Static analysis for the bash scripts (build.sh, run.sh, doc-tools/*.sh).
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
-      - id: shellcheck
-
-  # Security audit for the GitHub Actions workflows.
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.32.0
-    hooks:
-      - id: zizmor
-
-  # Inside a {{#select}}, a ';' in a SQL comment ends the query there, and an odd
-  # number of apostrophes across its comments desynchronises the tokeniser. Both
-  # errors point somewhere else entirely. See the script for the measurements.
   - repo: local
     hooks:
+      # Lint GitHub Actions workflows (syntax, expressions, matrix, run: shell).
+      - id: actionlint
+        name: actionlint
+        entry: uv run --group lint actionlint
+        language: system
+        types: [yaml]
+        files: ^\.github/workflows/
+
+      # Static analysis for the bash scripts (build.sh, run.sh, doc-tools/*.sh).
+      - id: shellcheck
+        name: shellcheck
+        entry: uv run --group lint shellcheck
+        language: system
+        types: [shell]
+        require_serial: true
+
+      # Security audit for the GitHub Actions workflows.
+      - id: zizmor
+        name: zizmor
+        entry: uv run --group lint zizmor --no-progress
+        language: system
+        types: [yaml]
+        files: (^|/)(\.github/(workflows/[^/]+|dependabot)\.ya?ml|action\.ya?ml|\.pre-commit-(config|hooks)\.ya?ml)$
+        require_serial: true
+
+      # Inside a {{#select}}, a ';' in a SQL comment ends the query there, and an odd
+      # number of apostrophes across its comments desynchronises the tokeniser. Both
+      # errors point somewhere else entirely. See the script for the measurements.
       - id: brindille-tags
         name: "Brindille tags that silently misparse"
         entry: tools/lint-brindille.py

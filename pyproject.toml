@@ -21,3 +21,10 @@ package = false
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests"]
+
+[dependency-groups]
+lint = [
+    "actionlint-py",
+    "shellcheck-py",
+    "zizmor",
+]
