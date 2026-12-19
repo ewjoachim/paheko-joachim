@@ -9,7 +9,7 @@
 # www/.htaccess already generated, caisse and the other plugins already bundled),
 # so copying from the amd64 image onto the arm64 base is clean — and the final
 # image runs natively on both arches. No make deps / fossil.kd2.org / ADD-git.
-FROM php:8.5-apache@sha256:08af36df144462d84c7f16190557eec06cb9f656882685610b712a15eec54d46
+FROM php:8.6-apache@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac
 
 # apt cache mounts speed up local rebuilds (podman keeps the .deb + lists cache
 # between builds). No CI effect — GitHub's ephemeral runners don't persist mount
@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && docker-php-ext-enable sodium
 
 # Paheko core, KD2, www/.htaccess and the bundled plugins (incl. caisse).
-COPY --from=docker.io/paheko/paheko:1.3.22.1@sha256:ef1b6bad664cd52e7bffd255f2ea8ebb1db48eede5eacdae7f512845747494ae /var/www/paheko /var/www/paheko
+COPY --from=docker.io/paheko/paheko:1.3.25.1@sha256:f48f5b732c8d90c3c8d33b943345196c1efefbc9988bc1795812a6432b9ebba3 /var/www/paheko /var/www/paheko
 WORKDIR /var/www/paheko
 
 # This repo's modules and the test config. Locally these paths are bind-mounted
